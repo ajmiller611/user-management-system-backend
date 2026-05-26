@@ -595,4 +595,35 @@ class GlobalExceptionHandlerTests {
         .withFailMessage("Expected response message to contain 'Invitation is expired'")
         .contains("Invitation is expired");
   }
+
+  /**
+   * Tests the {@code handleItemNotFoundException} method. Verifies that a
+   * {@link ItemNotFoundException} results in an HTTP 404 (not found) response
+   * with correct structure and content.
+   */
+  @Test
+  void givenItemNotFoundExceptionWhenHandleItemNotFoundExceptionThenNotFound() {
+    try (LogCaptor logCaptor = LogCaptor.forClass(GlobalExceptionHandler.class)) {
+      ItemNotFoundException exception = mock(ItemNotFoundException.class);
+      when(exception.getMessage()).thenReturn("Item with id 3 does not exist");
+
+      ResponseEntity<ResponseWrapper<String>> response =
+          globalExceptionHandler.handleItemNotFoundException(exception);
+
+      assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode(),
+          "Expected HTTP status to be 404 NOT_FOUND when item is not found");
+
+      assertEquals("error", Objects.requireNonNull(response.getBody()).getStatus(),
+          "Expected response status to be 'error' when item is not found");
+
+      assertEquals("Item with id 3 does not exist", response.getBody().getMessage(),
+          "Expected response message to indicate that the item with the given ID "
+              + "does not exist");
+
+      assertThat(logCaptor.getErrorLogs())
+          .withFailMessage("Expected error logs to include ItemNotFoundException "
+              + "details with the correct item ID")
+          .contains("ItemNotFoundException: Item with id 3 does not exist");
+    }
+  }
 }

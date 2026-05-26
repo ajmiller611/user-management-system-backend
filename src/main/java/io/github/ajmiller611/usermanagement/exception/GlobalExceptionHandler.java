@@ -330,4 +330,19 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(ResponseWrapper.error(ex.getMessage()));
   }
+
+  /**
+   * Handles {@link ItemNotFoundException} when an item does not exist in the database.
+   *
+   * @param ex the {@link ItemNotFoundException} containing the error details
+   * @return a {@link ResponseEntity} containing the error response with the HTTP status of 404
+   */
+  @ExceptionHandler(ItemNotFoundException.class)
+  public ResponseEntity<ResponseWrapper<String>> handleItemNotFoundException(
+      ItemNotFoundException ex) {
+    logger.error("ItemNotFoundException: {}", ex.getMessage());
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+        ResponseWrapper.error(ex.getMessage())
+    );
+  }
 }
