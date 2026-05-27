@@ -127,6 +127,7 @@ public class SecurityConfig {
           auth.requestMatchers(HttpMethod.GET, "/users/**").hasAnyRole(ADMIN, "USER");
           auth.requestMatchers("/users/**").hasRole(ADMIN);
           auth.requestMatchers(HttpMethod.POST, "/invitations").hasRole(ADMIN);
+          auth.requestMatchers("/inventory/**").authenticated();
           auth.anyRequest().authenticated();
         });
     http
