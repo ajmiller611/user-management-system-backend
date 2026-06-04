@@ -17,7 +17,7 @@ import io.github.ajmiller611.usermanagement.controller.InventoryController;
 import io.github.ajmiller611.usermanagement.dto.ItemResponseDto;
 import io.github.ajmiller611.usermanagement.model.Item;
 import io.github.ajmiller611.usermanagement.repository.ItemRepository;
-import io.github.ajmiller611.usermanagement.security.TokenService;
+import io.github.ajmiller611.usermanagement.security.JwtService;
 import io.github.ajmiller611.usermanagement.service.ItemService;
 import java.util.Arrays;
 import java.util.Collections;
@@ -90,7 +90,7 @@ class InventoryControllerReadTests {
   @Autowired private MockMvc mockMvc;
   @MockBean private ItemService itemService;
   @MockBean private ItemRepository itemRepository;
-  @MockBean private TokenService tokenService;
+  @MockBean private JwtService jwtService;
   @MockBean private JwtAuthenticationConverter jwtAuthenticationConverter;
   @MockBean private JwtDecoder jwtDecoder;
   @MockBean private AuthenticationManager authenticationManager;
