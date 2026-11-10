@@ -118,7 +118,7 @@ public class UserService implements UserDetailsService {
         .map(this::mapToUserResponseDto)
         .toList();
 
-    return new PageImpl<>(userResponseDtos, pageable, userResponseDtos.size());
+    return new PageImpl<>(userResponseDtos, pageable, usersPage.getTotalElements());
   }
 
   /**

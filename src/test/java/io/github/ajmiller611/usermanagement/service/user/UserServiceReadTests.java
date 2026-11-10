@@ -99,7 +99,7 @@ class UserServiceReadTests {
 
     // Create a test page of users for use in each test case
     pageable = PageRequest.of(0, 10);
-    pagedUsers = createPagedUsers(0, 10, 2);
+    pagedUsers = createPagedUsers(0, 10, 47);
   }
 
   /** Ensures {@link User} objects are converted to {@link UserResponseDto} objects. */
@@ -143,15 +143,15 @@ class UserServiceReadTests {
     verify(userRepository, times(1))
         .findAllWithoutRole(pageable, adminRole);
     assertNotNull(fetchedUsers, "Fetched users should not be null.");
-    assertEquals(pagedUsers.getNumber(), fetchedUsers.getNumber(), "Page number should match.");
-    assertEquals(pagedUsers.getTotalPages(), fetchedUsers.getTotalPages(),
-        "Total pages should match.");
+    assertEquals(0, fetchedUsers.getNumber(), "Page number should be 0.");
+    assertEquals(5, fetchedUsers.getTotalPages(),
+        "Total pages should be 5.");
 
-    assertEquals(pagedUsers.getTotalElements(), fetchedUsers.getTotalElements(),
-        "Total elements should match.");
+    assertEquals(47, fetchedUsers.getTotalElements(),
+        "Total elements should be 47.");
 
-    assertEquals(pagedUsers.getContent().size(), fetchedUsers.getContent().size(),
-        "Content size should match.");
+    assertEquals(10, fetchedUsers.getNumberOfElements(),
+        "Content size should be 10.");
 
     assertTrue(fetchedUsers.getContent().stream()
         .noneMatch(dto -> "admin".equals(dto.getUsername())),
@@ -181,7 +181,7 @@ class UserServiceReadTests {
     assertEquals(0, fetchedUsers.getNumber(), "Current page number should be 0");
     assertEquals(0, fetchedUsers.getTotalPages(), "Total pages should be 0");
     assertEquals(0, fetchedUsers.getTotalElements(), "Total elements should be 0");
-    assertEquals(0, fetchedUsers.getContent().size(), "Content size should be 0");
+    assertEquals(0, fetchedUsers.getNumberOfElements(), "Content size should be 0");
   }
 
   /** Verifies correct number of users is returned given a specific page size. */
@@ -197,17 +197,17 @@ class UserServiceReadTests {
     verify(userRepository, times(1))
         .findAllWithoutRole(pageable, adminRole);
     assertNotNull(fetchedUsers, "Fetched users should not be null.");
-    assertEquals(sizeOnePage.getContent().size(), fetchedUsers.getContent().size(),
-        "Content size should match.");
+    assertEquals(1, fetchedUsers.getNumberOfElements(),
+        "There should be 1 user on this page.");
 
-    assertEquals(sizeOnePage.getNumber(), fetchedUsers.getNumber(),
-        "Page number should match.");
+    assertEquals(0, fetchedUsers.getNumber(),
+        "Page number should be 0.");
 
-    assertEquals(sizeOnePage.getTotalPages(), fetchedUsers.getTotalPages(),
-        "Total pages should match.");
+    assertEquals(2, fetchedUsers.getTotalPages(),
+        "There should be 2 total pages.");
 
-    assertEquals(sizeOnePage.getTotalElements(), fetchedUsers.getTotalElements(),
-        "Total elements should match.");
+    assertEquals(2, fetchedUsers.getTotalElements(),
+        "There should be 2 total users.");
   }
 
   /** Verifies correct subset of users is returned given a specific page number. */
@@ -233,14 +233,15 @@ class UserServiceReadTests {
     verify(userRepository, times(1))
         .findAllWithoutRole(pageable, adminRole);
     assertNotNull(fetchedUsers, "Fetched users should not be null.");
-    assertEquals(pageOne.getNumber(), fetchedUsers.getNumber(), "Page number should match.");
-    assertEquals(pageOne.getTotalPages(), fetchedUsers.getTotalPages(),
-        "Total pages should match.");
+    assertEquals(1, fetchedUsers.getNumber(), "Page number should be 1.");
+    assertEquals(3, fetchedUsers.getTotalPages(),
+        "There should be 3 total pages.");
 
-    assertEquals(pageOne.getTotalElements(), fetchedUsers.getTotalElements(),
-        "Total elements should match.");
+    assertEquals(3, fetchedUsers.getTotalElements(),
+        "There should be 3 total users.");
 
-    assertEquals(1, fetchedUsers.getContent().size(), "Content size should be 1.");
+    assertEquals(1, fetchedUsers.getNumberOfElements(),
+        "There should be 1 user on this page.");
     UserResponseDto expectedUserDto = userService.mapToUserResponseDto(expectedUser);
     assertEquals(expectedUserDto, fetchedUsers.getContent().getFirst(),
         "The first user in the page should match.");
@@ -264,15 +265,15 @@ class UserServiceReadTests {
     verify(userRepository, times(1))
         .findAllWithoutRole(lastPageable, adminRole);
     assertNotNull(fetchedUsers, "Fetched users should not be null.");
-    assertEquals(lastPageNumber, fetchedUsers.getNumber(), "Page number should match.");
-    assertEquals((totalUsers + pageSize - 1) / pageSize, fetchedUsers.getTotalPages(),
-        "Total pages should match.");
+    assertEquals(2, fetchedUsers.getNumber(), "Page number should be 2.");
+    assertEquals(3, fetchedUsers.getTotalPages(),
+        "There should be 3 total pages.");
 
-    assertEquals(totalUsers, fetchedUsers.getTotalElements(), "Total elements should match.");
+    assertEquals(8, fetchedUsers.getTotalElements(),
+        "There should be 8 total users.");
 
-    int remainingUsers = totalUsers % pageSize;
-    assertEquals(remainingUsers, fetchedUsers.getContent().size(),
-        "Remaining users in the last page should match.");
+    assertEquals(2, fetchedUsers.getNumberOfElements(),
+        "There should be 2 users on the last page.");
 
     List<UserResponseDto> expectedDtos = lastPage.stream()
         .map(userService::mapToUserResponseDto)
@@ -317,7 +318,7 @@ class UserServiceReadTests {
     int end = Math.min(start + pageSize, usersList.size());
     List<User> pageContent = usersList.subList(start, end);
 
-    return new PageImpl<>(pageContent, PageRequest.of(page, pageSize), pageContent.size());
+    return new PageImpl<>(pageContent, PageRequest.of(page, pageSize), totalUsers);
   }
 
   /** Verifies that a valid id returns the user's data. */
