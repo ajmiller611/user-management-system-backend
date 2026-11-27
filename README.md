@@ -1,17 +1,17 @@
 # User Management System (Backend API)
 
-A production-style Spring Boot backend demonstrating secure authentication,
-role-based authorization, and real-world backend system design.
+A Java Spring Boot REST API for managing users, roles, and authentication.
 
-Includes JWT authentication, CI/CD, and admin-controlled system operations
-to simulate a production-ready user management system.
+The application includes JWT-based authentication, role-based access control, user management operations, and automated testing.
+It also incorporates tools and practices such as Docker, GitHub Actions, and code quality analysis as part of the development process.
 
 ---
 
 ## Engineering Highlights
 
 ### Security & Authentication
-- JWT authentication with access + refresh tokens (HTTP-only cookies)
+- JWT authentication using access and refresh tokens
+- HTTP-only cookies for refresh token handling
 - Role-Based Access Control (ADMIN / USER)
 
 ### Backend Architecture
@@ -19,31 +19,42 @@ to simulate a production-ready user management system.
 - Stateless REST API design using Spring Security
 - Global exception handling with @ControllerAdvice
 
-### System Design Patterns
-- Application bootstrap initialization (roles + admin user)
-- Admin-controlled demo reset endpoint for restoring system state
+### Application Initialization & Administration
+- Application startup initialization for required roles and admin user
+- Admin-controlled endpoint for resetting demo application data
 
 ### Testing & Quality
 - Unit tests (H2) + integration tests (PostgreSQL)
-- CI pipeline with automated testing, Checkstyle, and SonarCloud
+- GitHub Actions CI pipeline runs tests and Checkstyle on pushes and pull requests targeting main
+- SonarCloud static code analysis
+- JaCoCo code coverage reporting
+- Automated test result and coverage report generation, with reports uploaded as GitHub Actions artifacts
 
 ### DevOps
-- Dockerized local development (Docker Compose)
-- Production deployment (Render)
+- Docker and Docker Compose for local development
+- Backend deployment using Google Cloud Run
+- Previous deployment experience with AWS EC2
 
-This design prioritizes security, scalability, and reproducibility across environments.
+---
+
+## Architecture Documentation
+
+For a detailed explanation of the system's architecture, authentication and authorization flows, database design, and technology decisions, see the [System Architecture](./docs/deployment/architecture.md) documentation.
 
 ---
 
 ## Live Deployment
 
-### Backend API
+### Live Demo
 
-https://user-management-backend-6zmq.onrender.com
+[Launch User Management System](https://user-management-frontend-ashy-two.vercel.app/)
 
-This backend is consumed by a Next.js frontend deployed on Vercel.
+The frontend is deployed on Vercel and communicates with
+the backend API deployed on Google Cloud Run.
 
-Note: Authentication required for most endpoints (JWT Bearer token).
+The backend uses a PostgreSQL database hosted by Neon.
+
+Note: Authentication required for most endpoints.
 
 ### Demo Credentials
 
@@ -68,20 +79,28 @@ Note: Authentication required for most endpoints (JWT Bearer token).
 - Spring Data JPA
 - Gradle
 
-### Security
-- JWT (RSA signed tokens)
+### Authentication & Security
+- JWT authentication (RSA-signed access tokens)
 - BCrypt password hashing
-- Stateless authentication
 - HTTP-only refresh token cookies
+- Role-Based Access Control (RBAC)
 
-### Database
+### Database & Testing
 - PostgreSQL (production + integration tests)
 - H2 (unit tests)
+- JUnit and Mockito
+- JaCoCo (code coverage)
 
-### DevOps
+### DevOps & Code Quality
 - Docker & Docker Compose
 - GitHub Actions CI
-- SonarCloud, JaCoCo, Checkstyle
+- SonarCloud
+- Checkstyle
+
+### Deployment
+- Google Cloud Run (backend)
+- Neon (PostgreSQL database)
+- Vercel (frontend)
 
 ---
 
@@ -98,8 +117,8 @@ Note: Authentication required for most endpoints (JWT Bearer token).
 
 ### Security Model
 - Stateless authentication (no server session storage)
-- Role-based authorization enforced at method level
-- Sensitive endpoints protected via Spring Security filters
+- Role-based access control distinguishes between ADMIN and USER roles
+- Endpoint access is controlled through URL-based authorization rules configured with Spring Security request matchers
 
 ### System Management
 - Application bootstraps required roles and admin user on startup
@@ -111,10 +130,10 @@ Note: Authentication required for most endpoints (JWT Bearer token).
 
 ### Authentication
 ```
-POST /auth/login
-POST /auth/refresh-token
-GET  /auth/me
-POST /auth/logout
+POST /auth/login          (Public)
+POST /auth/refresh-token  (Public)
+GET  /auth/me             (Authenticated)
+POST /auth/logout         (Public)
 ```
 
 ### Users
@@ -126,37 +145,22 @@ PUT    /users/{id}     (ADMIN only)
 DELETE /users/{id}     (ADMIN only)
 ```
 
-### Access Rules
-- `/auth/**` → public
-- `/auth/me` → authenticated users
-- `GET /users/**` → ADMIN, USER
-- All other `/users/**` → ADMIN only
+### Invitations
+```
+POST /invitations          (ADMIN only)
+GET  /invitations/validate (Public)
+```
 
 ---
 
 ## Getting Started
 
-This backend can be accessed via a deployed production API or run locally using Docker.
-
----
-
-## Production API (Recommended for Review)
-
-The backend is deployed and available at:
-https://user-management-backend-6zmq.onrender.com
-
-Most endpoints require authentication via JWT.
-
----
-
-## Local Development Setup
-
 ### Prerequisites
 
-- Docker
-- Docker Compose
+- Git
+- Docker and Docker Compose
 
-### Setup & Run
+### Local Development Setup
 
 ```bash
 git clone https://github.com/ajmiller611/user-management-system-backend.git
@@ -186,26 +190,9 @@ docker compose down -v
 
 ---
 
-## CI/CD & Testing
-
-- Unit tests (H2)
-- Integration tests (PostgreSQL)
-- GitHub Actions pipeline
-- Checkstyle (Google Java Style)
-- JaCoCo coverage reporting
-- SonarCloud quality gate
-
----
-
 ## Related Projects
 
 - Frontend: https://github.com/ajmiller611/user-management-system-frontend
-
----
-
-## Disclaimer
-
-Portfolio project demonstrating backend engineering, security, and system design.
 
 ---
 
