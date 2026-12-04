@@ -12,15 +12,17 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * Represents an invitation sent by an admin to complete a registration process.
  * This entity is mapped to the 'invitations' table in the database. It contains fields for
  * ID, email, token, role, creation timestamp, expiration timestamp, and used status.
  */
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity

@@ -15,8 +15,10 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Set;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -28,7 +30,8 @@ import org.springframework.security.core.userdetails.UserDetails;
  * <p>Implements the {@link UserDetails} interface for Spring Security integration,
  * providing authentication and authorization information for the user.</p>
  */
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity

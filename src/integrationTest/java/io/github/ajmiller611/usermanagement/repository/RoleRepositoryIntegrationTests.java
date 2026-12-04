@@ -44,11 +44,12 @@ class RoleRepositoryIntegrationTests {
 
     Optional<Role> fetchedRole = roleRepository.findByAuthority("ADMIN");
 
-    assertNotNull(fetchedRole, "The fetched role should not be null.");
     assertTrue(fetchedRole.isPresent(),
         "The fetched role should be present for an existing authority.");
-    assertEquals(adminRole, fetchedRole.get(),
-        "The fetched role should match the saved admin role.");
+    assertEquals(adminRole.getRoleId(), fetchedRole.get().getRoleId(),
+    	"The fetched role's id should match the saved admin role's id.");
+    assertEquals(adminRole.getAuthority(), fetchedRole.get().getAuthority(),
+    	"The fetched role's authority should match the saved admin role's authority.");
   }
 
   /** Verifies a nonexistent role returns an empty optional. */
@@ -56,7 +57,6 @@ class RoleRepositoryIntegrationTests {
   void givenNonExistentRoleWhenFindByAuthorityThenReturnEmptyOptional() {
     Optional<Role> fetchedRole = roleRepository.findByAuthority("NONEXISTENTROLE");
 
-    assertNotNull(fetchedRole, "The fetched role should not be null.");
     assertTrue(fetchedRole.isEmpty(), "The fetched role should be empty for a nonexistent role.");
   }
 }
