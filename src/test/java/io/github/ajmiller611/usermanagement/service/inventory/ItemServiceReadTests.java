@@ -29,10 +29,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.test.context.ActiveProfiles;
 
 @ExtendWith(MockitoExtension.class)
-@ActiveProfiles("test")
 class ItemServiceReadTests {
 
   @InjectMocks private ItemService itemService;
@@ -52,17 +50,7 @@ class ItemServiceReadTests {
     );
 
     pageable = PageRequest.of(0, 10);
-    itemPage = createPageItems(0, 10, 2);
-  }
-
-  /** Verifies {@link ItemNotFoundException} is thrown when item does not exist. */
-  @Test
-  void givenNonExistentItemWhenGetItemByIdThenThrowItemNotFoundException() {
-    Long itemId = item.getId();
-    when(itemRepository.findById(itemId)).thenReturn(Optional.empty());
-
-    assertThrows(ItemNotFoundException.class, () -> itemService.getItemById(itemId),
-        "Expected ItemNotFoundException to be thrown.");
+    itemPage = createPageItems(0, 10, 25);
   }
 
   /** Verifies a valid page and size request retrieves items,
@@ -76,12 +64,12 @@ class ItemServiceReadTests {
 
     verify(itemRepository, times(1)).findAll(pageable);
     assertNotNull(fetchedItems, "Fetched items should not be null.");
-    assertEquals(itemPage.getNumber(), fetchedItems.getNumber(), "Page number should match.");
-    assertEquals(itemPage.getTotalPages(), fetchedItems.getTotalPages(),
+    assertEquals(0, fetchedItems.getNumber(), "Page number should match.");
+    assertEquals(3, fetchedItems.getTotalPages(),
         "Total pages should match.");
-    assertEquals(itemPage.getTotalElements(), fetchedItems.getTotalElements(),
+    assertEquals(25, fetchedItems.getTotalElements(),
         "Total elements should match.");
-    assertEquals(itemPage.getContent().size(), fetchedItems.getContent().size(),
+    assertEquals(10, fetchedItems.getContent().size(),
         "Content size should match.");
 
     assertIterableEquals(itemPage.getContent().stream()
@@ -117,12 +105,12 @@ class ItemServiceReadTests {
 
     verify(itemRepository, times(1)).findAll(pageable);
     assertNotNull(fetchedItems, "Fetched items should not be null.");
-    assertEquals(sizeOnePage.getContent().size(), fetchedItems.getContent().size(),
+    assertEquals(1, fetchedItems.getContent().size(),
         "Content size should match.");
-    assertEquals(sizeOnePage.getNumber(), fetchedItems.getNumber(), "Page number should match.");
-    assertEquals(sizeOnePage.getTotalPages(), fetchedItems.getTotalPages(),
+    assertEquals(0, fetchedItems.getNumber(), "Page number should match.");
+    assertEquals(2, fetchedItems.getTotalPages(),
         "Total pages should match.");
-    assertEquals(sizeOnePage.getTotalElements(), fetchedItems.getTotalElements(),
+    assertEquals(2, fetchedItems.getTotalElements(),
         "Total elements should match.");
   }
 
@@ -145,12 +133,12 @@ class ItemServiceReadTests {
 
     verify(itemRepository, times(1)).findAll(pageable);
     assertNotNull(fetchedItems, "Fetched items should not be null.");
-    assertEquals(pageOne.getNumber(), fetchedItems.getNumber(), "Page number should match.");
-    assertEquals(pageOne.getTotalPages(), fetchedItems.getTotalPages(),
+    assertEquals(1, fetchedItems.getNumber(), "Page number should match.");
+    assertEquals(2, fetchedItems.getTotalPages(),
         "Total pages should match.");
-    assertEquals(pageOne.getTotalElements(), fetchedItems.getTotalElements(),
+    assertEquals(2, fetchedItems.getTotalElements(),
         "Total elements should match.");
-    assertEquals(pageOne.getContent().size(), fetchedItems.getContent().size(),
+    assertEquals(1, fetchedItems.getContent().size(),
         "Content size should match.");
     ItemResponseDto expectedItemDto = itemService.mapToItemResponseDto(expectedItem);
     assertEquals(expectedItemDto, fetchedItems.getContent().getFirst(),
@@ -162,7 +150,7 @@ class ItemServiceReadTests {
   void givenLastPageNumberWhenGetItemsThenReturnLastPage() {
     int totalItems = 8;
     int pageSize = 3;
-    int lastPageNumber = totalItems / pageSize;
+    int lastPageNumber = (totalItems - 1) / pageSize;
     pageable = PageRequest.of(lastPageNumber, pageSize);
     Page<Item> lastPage = createPageItems(lastPageNumber, pageSize, totalItems);
     when(itemRepository.findAll(pageable)).thenReturn(lastPage);
@@ -202,11 +190,21 @@ class ItemServiceReadTests {
     assertEquals(item.getQuantity(), dto.getQuantity(), "Item quantity should match");
     assertEquals(item.getDescription(), dto.getDescription(), "Item Description should match");
   }
+  
+  /** Verifies {@link ItemNotFoundException} is thrown when item does not exist. */
+  @Test
+  void givenNonExistentItemWhenGetItemByIdThenThrowItemNotFoundException() {
+    Long itemId = item.getId();
+    when(itemRepository.findById(itemId)).thenReturn(Optional.empty());
+
+    assertThrows(ItemNotFoundException.class, () -> itemService.getItemById(itemId),
+        "Expected ItemNotFoundException to be thrown.");
+  }
 
   /**
    * Creates a paginated response of {@link Item} objects for testing purposes.
    *
-   * <p>The method calculates the subset of users based on the specified page and page size.</p>
+   * <p>The method calculates the subset of items based on the specified page and page size.</p>
    *
    * @param page the page number to simulate (0-based index)
    * @param pageSize the number of items per page
@@ -229,6 +227,6 @@ class ItemServiceReadTests {
     int end = Math.min(start + pageSize, itemsList.size());
     List<Item> pageContent = itemsList.subList(start, end);
 
-    return new PageImpl<>(pageContent, PageRequest.of(page, pageSize), pageContent.size());
+    return new PageImpl<>(pageContent, PageRequest.of(page, pageSize), totalItems);
   }
 }
