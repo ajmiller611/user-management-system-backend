@@ -20,10 +20,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.context.ActiveProfiles;
 
 @ExtendWith(MockitoExtension.class)
-@ActiveProfiles("test")
 class ItemServiceUpdateTests {
 
   @InjectMocks private ItemService itemService;
@@ -31,7 +29,6 @@ class ItemServiceUpdateTests {
 
   ItemRequestDto itemRequestDto;
   Long itemId;
-  Item updatedItem;
 
   @BeforeEach
   void setUp() {
@@ -42,13 +39,6 @@ class ItemServiceUpdateTests {
     );
 
     itemId = 1L;
-
-    updatedItem = new Item(
-        itemId,
-        "Updated Item Name",
-        2,
-        "Updated Item Description"
-    );
   }
 
   /** Verifies that updating a valid item returns the updated details. */
@@ -62,7 +52,6 @@ class ItemServiceUpdateTests {
     );
 
     when(itemRepository.findById(itemId)).thenReturn(Optional.of(item));
-    when(itemRepository.save(item)).thenReturn(updatedItem);
 
     ItemResponseDto result = itemService.updateItem(itemId, itemRequestDto);
 
@@ -71,6 +60,8 @@ class ItemServiceUpdateTests {
     assertEquals(itemId, result.getId(), "The id in the response should equal the item ID.");
     assertEquals(itemRequestDto.getName(), result.getName(),
         "The name in the response should equal the item name.");
+    assertEquals(itemRequestDto.getQuantity(), result.getQuantity(),
+    	"The quantity in the response should equal the item quantity.");
     assertEquals(itemRequestDto.getDescription(), result.getDescription(),
         "The description in the response should equal the item description.");
   }
@@ -83,5 +74,6 @@ class ItemServiceUpdateTests {
     assertThrows(ItemNotFoundException.class,
         () -> itemService.updateItem(itemId, itemRequestDto),
         "Expected ItemNotFoundException to be thrown.");
+    verify(itemRepository, times(1)).findById(itemId);
   }
 }

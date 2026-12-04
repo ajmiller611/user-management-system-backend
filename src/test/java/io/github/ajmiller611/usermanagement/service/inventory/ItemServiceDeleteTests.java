@@ -1,6 +1,7 @@
 package io.github.ajmiller611.usermanagement.service.inventory;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,10 +17,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.context.ActiveProfiles;
 
 @ExtendWith(MockitoExtension.class)
-@ActiveProfiles("test")
 class ItemServiceDeleteTests {
 
   @InjectMocks private ItemService itemService;
@@ -41,7 +40,7 @@ class ItemServiceDeleteTests {
     itemService.deleteItem(1L);
 
     verify(itemRepository, times(1)).findById(1L);
-    verify(itemRepository, times(1)).deleteById(1L);
+    verify(itemRepository, times(1)).delete(item);
   }
 
   /** Verifies {@link ItemNotFoundException} is thrown when item does not exist. */
@@ -52,5 +51,6 @@ class ItemServiceDeleteTests {
 
     assertThrows(ItemNotFoundException.class, () -> itemService.deleteItem(itemId),
         "Expected ItemNotFoundException to be thrown.");
+    verify(itemRepository, never()).delete(item);
   }
 }

@@ -9,12 +9,13 @@ import io.github.ajmiller611.usermanagement.dto.ItemRequestDto;
 import io.github.ajmiller611.usermanagement.dto.ItemResponseDto;
 import io.github.ajmiller611.usermanagement.model.Item;
 import io.github.ajmiller611.usermanagement.repository.ItemRepository;
+import jakarta.persistence.EntityManager;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.test.context.ActiveProfiles;
@@ -22,19 +23,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @ActiveProfiles("integration")
-@AutoConfigureMockMvc
 @Transactional
 class ItemServiceIntegrationTests {
 
   @Autowired private ItemService itemService;
   @Autowired private ItemRepository itemRepository;
+  @Autowired private EntityManager entityManager;
 
-  Long itemId;
   ItemRequestDto itemRequestDto;
 
   @BeforeEach
   void setUp() {
-    itemId = 1L;
     itemRequestDto = new ItemRequestDto(
         "Item Name",
         1,
@@ -91,6 +90,16 @@ class ItemServiceIntegrationTests {
     );
 
     itemService.updateItem(itemResponseDto.getId(), updatedItemRequestDto);
+    
+    /*
+     * The test runs within its own transaction, which the service transaction joins.
+     * Flush pending changes to the database and clear the persistence context.
+     * This ensures the subsequent repository lookup retrieves the entity from the database
+     * rather than returning the entity that is already managed by Hibernate.
+     */
+    entityManager.flush();
+    entityManager.clear();
+    
     Item item = itemRepository.findById(itemResponseDto.getId()).orElse(null);
 
     assertNotNull(item, "The item should not be null");
@@ -101,7 +110,6 @@ class ItemServiceIntegrationTests {
         "The quantity of the item should be the same");
     assertEquals(updatedItemRequestDto.getDescription(), item.getDescription(),
         "The description of the item should be the same");
-
   }
 
   /** Verifies {@code deleteItem()} deletes the item from the database. */
@@ -110,6 +118,14 @@ class ItemServiceIntegrationTests {
     ItemResponseDto itemResponseDto = itemService.createAndSaveItem(itemRequestDto);
 
     itemService.deleteItem(itemResponseDto.getId());
+    
+    /*
+     * The test runs within its own transaction, which the service transaction joins.
+     * Flush the pending deletion to the database and clear the persistence context
+     * before verifying the record is gone.
+     */
+    entityManager.flush();
+    entityManager.clear();
 
     assertFalse(itemRepository.findById(itemResponseDto.getId()).isPresent(),
         "The item should be deleted");
