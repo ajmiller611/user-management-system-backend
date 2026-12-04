@@ -7,10 +7,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ajmiller611.usermanagement.config.AppConfig;
 import io.github.ajmiller611.usermanagement.config.SecurityConfig;
 import io.github.ajmiller611.usermanagement.controller.InventoryController;
@@ -41,10 +41,10 @@ import org.springframework.test.web.servlet.MockMvc;
  * <ul>
  *   <li>
  *     <strong>Valid Item Deletion:</strong> Ensures that a valid delete request for an existing
- *     item results in a successful response (status 200) with the appropriate success message.
+ *     item results in a successful response (status 204) with no response body.
  *   </li>
  *   <li>
- *     <strong>Invalid Item ID Handling:</strong> Verifies that when an invalid user ID is provided,
+ *     <strong>Invalid Item ID Handling:</strong> Verifies that when an invalid item ID is provided,
  *     the controller responds with a bad request (status 400), an appropriate error message,
  *     and no service layer invocation occurs.
  *   </li>
@@ -67,7 +67,6 @@ import org.springframework.test.web.servlet.MockMvc;
 class InventoryControllerDeleteTests {
 
   @Autowired private MockMvc mockMvc;
-  @Autowired private ObjectMapper objectMapper;
   @MockBean private ItemService itemService;
   @MockBean private ItemRepository itemRepository;
   @MockBean private JwtService jwtService;
@@ -75,7 +74,7 @@ class InventoryControllerDeleteTests {
   @MockBean private JwtDecoder jwtDecoder;
   @MockBean private AuthenticationManager authenticationManager;
 
-  /** Verifies that a valid item id returns ok (200) and logs the request correctly. */
+  /** Verifies that a valid item id returns no content (204) and logs the request correctly. */
   @Test
   void givenValidItemIdWhenDeleteItemThenReturnSuccess() throws Exception {
     try (LogCaptor logCaptor = LogCaptor.forClass(InventoryController.class)) {
@@ -83,9 +82,8 @@ class InventoryControllerDeleteTests {
       doNothing().when(itemService).deleteItem(testItemId);
 
       mockMvc.perform(delete("/inventory/1"))
-          .andExpect(status().isOk())
-          .andExpect(jsonPath("$.status").value("success"))
-          .andExpect(jsonPath("$.message").value("Item deleted successfully"));
+          .andExpect(status().isNoContent())
+          .andExpect(content().string(""));
 
       verify(itemService, times(1)).deleteItem(testItemId);
 
@@ -125,7 +123,7 @@ class InventoryControllerDeleteTests {
     verify(itemService, never()).deleteItem(invalidItemId);
   }
 
-  /** Verifies that a non-existing item id returns a bad request (400). */
+  /** Verifies that a non-existing item id returns a not found (404). */
   @Test
   void givenNonExistingItemIdWhenDeleteItemThenThrowsItemNotFoundException() throws Exception {
     Long nonExistentItemId = 3L;

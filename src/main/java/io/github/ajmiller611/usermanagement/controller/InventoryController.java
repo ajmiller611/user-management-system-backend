@@ -122,12 +122,10 @@ public class InventoryController {
 
   /** Endpoint for deleting an item. */
   @DeleteMapping("/{id}")
-  public ResponseEntity<ResponseWrapper<ItemResponseDto>> deleteItem(
+  public ResponseEntity<Void> deleteItem(
       @PathVariable(name = "id") @Positive(message = NONPOSITIVE_ITEM_ID_ERROR_MESSAGE) Long id) {
     logger.info("Endpoint /inventory received delete item DELETE request with id: {}", id);
     itemService.deleteItem(id);
-    return ResponseEntity.ok(
-        ResponseWrapper.success(new ItemResponseDto(), "Item deleted successfully")
-    );
+    return ResponseEntity.noContent().build();
   }
 }
